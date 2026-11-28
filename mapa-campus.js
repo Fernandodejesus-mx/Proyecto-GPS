@@ -56,3 +56,26 @@ seccionesPanel.push(sel => {
   const e = EDIFICIOS[sel.id];
   return `<h3>${escHTML(e.nombre)}</h3><p class="mp-sub">Aquí encuentras</p><ul class="mp-puntos">${e.puntos.map(p => `<li>${escHTML(p)}</li>`).join("")}</ul>`;
 });
+
+// Parte 2 del panel: carreras del edificio, sus huellas y el acceso al calendario
+seccionesPanel.push(sel => {
+  if (sel.tipo !== "edificio") return "";
+  const e = EDIFICIOS[sel.id];
+  if (!e.carreras.length) return `<p class="mp-nota">En este edificio no hay laboratorios de una carrera en particular.</p>`;
+  return e.carreras.map(id => {
+    const c = carreras.find(x => x.id === id);
+    const huellas = obtenerHuellas(id);
+    return `<div class="mp-carrera carrera-${CARRERA_SLUG[id]}">
+      <h4>${escHTML(c.nombre)}</h4>
+      <p class="mp-sub">Huellas</p>
+      ${huellas.length ? `<ul>${huellas.map(h => `<li>${escHTML(h.titulo)} · ${escHTML(fechaHuella(h.fecha))}</li>`).join("")}</ul>` : `<p class="mp-nota">Todavía no hay huellas.</p>`}
+      <div class="mp-botones">
+        <button type="button" data-panel-accion="carrera" data-valor="${id}">Ver carrera</button>
+        ${huellas.length ? `<button type="button" data-panel-accion="huellas" data-valor="${id}">Ver huellas</button>` : ""}
+        <button type="button" data-panel-accion="eventos" data-valor="${id}">Ver próximos eventos</button>
+      </div></div>`;
+  }).join("");
+});
+accionesPanel.carrera = id => irACarrera(Number(id));
+accionesPanel.huellas = id => abrirHuellas(Number(id));
+accionesPanel.eventos = id => abrirCalendario(Number(id));
