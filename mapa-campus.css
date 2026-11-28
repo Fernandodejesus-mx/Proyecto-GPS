@@ -21,3 +21,7 @@
 .mp-carrera h4 { margin: 0 0 4px; font-size: 16px; }
 .mp-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .mp-botones button { min-height: 44px; border: 0; border-radius: 10px; padding: 8px 14px; background: var(--c, #2563eb); color: #fff; font-weight: 700; cursor: pointer; }
+
+.mp-barra { margin: 12px 0 0; }
+.mp-toggle { min-height: 44px; border: 2px solid #16a34a; background: #fff; color: #166534; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+.mp-toggle[aria-pressed="true"] { background: #16a34a; color: #fff; }

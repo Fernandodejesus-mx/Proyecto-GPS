@@ -79,3 +79,21 @@ seccionesPanel.push(sel => {
 accionesPanel.carrera = id => irACarrera(Number(id));
 accionesPanel.huellas = id => abrirHuellas(Number(id));
 accionesPanel.eventos = id => abrirCalendario(Number(id));
+
+// Capa de puntos de interés: botón para mostrarla u ocultarla y su parte del panel
+document.addEventListener("mapa:render", () => {
+  mapaEstado.poi = false;
+  const barra = document.getElementById("mpBarra");
+  barra.innerHTML = `<button type="button" id="mpPoi" class="mp-toggle" aria-pressed="false">📍 Puntos de interés</button>`;
+  document.getElementById("mpPoi").addEventListener("click", e => {
+    mapaEstado.poi = !mapaEstado.poi;
+    e.currentTarget.setAttribute("aria-pressed", String(mapaEstado.poi));
+    document.getElementById("mpLienzo").classList.toggle("con-poi", mapaEstado.poi);
+  });
+});
+
+seccionesPanel.push(sel => {
+  if (sel.tipo !== "poi") return "";
+  const p = PUNTOS_INTERES.find(x => x.id === sel.id);
+  return `<h3><span aria-hidden="true">${p.icono}</span> ${escHTML(p.nombre)}</h3><p>${escHTML(p.descripcion)}</p>`;
+});
