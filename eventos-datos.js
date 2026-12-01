@@ -1,5 +1,4 @@
-// Contenido temporal de la Base (T-157): se llena más adelante.
-// HU-44 · Datos de eventos y acceso de jefes de carrera (archivo de Gloria)
+// HU-44 · Datos de eventos y acceso de jefes de carrera 
 let dbEventos = null;
 let authJefe = null;
 
@@ -110,8 +109,9 @@ function eventosDeMiCarrera() {
   return dbEventos.collection("eventos").where("carreraId", "==", sesionJefe.jefe.carreraId).get()
     .then(s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)));
 }
-// ---- Lectura pública de eventos (con respaldo si el servidor no responde)
-const eventosEstado = { origen: "ninguno", lista: [] };   // origen: servidor | respaldo
+// ---- Lectura pública de eventos (si el servidor no responde: últimos eventos guardados o aviso)
+const eventosEstado = { origen: "ninguno", lista: [], guardado: "" };   // origen: servidor | guardado | sin-datos | ejemplo
+const CLAVE_EVENTOS = "tct_eventos_guardados";
 
 function ordenarEventos(lista) {
   return lista.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
@@ -124,19 +124,40 @@ function leerServidor() {
   return Promise.race([lectura, limite]);
 }
 
-function cargarEventos() {
-  const respaldo = () => {
-    eventosEstado.origen = "respaldo";
-    eventosEstado.lista = ordenarEventos(EVENTOS_EJEMPLO);
-    return eventosEstado.lista;
-  };
-  if (!firebaseActivo) return Promise.resolve(respaldo());
-  return leerServidor().then(lista => {
-    eventosEstado.origen = "servidor";
+// Respaldo: la última lista de eventos REALES que este dispositivo pudo leer
+function guardarEventos(lista) {
+  try {
+    localStorage.setItem(CLAVE_EVENTOS, JSON.stringify({ guardado: new Date().toISOString(), eventos: lista }));
+  } catch (e) { /* sin almacenamiento disponible: no pasa nada */ }
+}
+function leerEventosGuardados() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAVE_EVENTOS));
+    if (d && Array.isArray(d.eventos) && d.guardado) return d;
+  } catch (e) { /* lo guardado está dañado: se ignora */ }
+  return null;
+}
+
+// leer = función que consulta el servidor; activo = si Firebase está configurado
+function cargarConRespaldo(leer, activo) {
+  const poner = (origen, lista, guardado) => {
+    eventosEstado.origen = origen;
+    eventosEstado.guardado = guardado || "";
     eventosEstado.lista = ordenarEventos(lista);
     return eventosEstado.lista;
-  }).catch(respaldo);
+  };
+  // Sin Firebase configurado (modo de prueba) se muestran los eventos de ejemplo
+  if (!activo) return Promise.resolve(poner("ejemplo", EVENTOS_EJEMPLO));
+  return leer().then(lista => {
+    guardarEventos(lista);
+    return poner("servidor", lista);
+  }).catch(() => {
+    const g = leerEventosGuardados();
+    return g ? poner("guardado", g.eventos, g.guardado) : poner("sin-datos", []);
+  });
 }
+
+function cargarEventos() { return cargarConRespaldo(leerServidor, firebaseActivo); }
 
 function filtrarFuturos(lista, carreraId, hoy) {
   return lista.filter(e => e.fecha >= hoy && (!carreraId || e.carreraId === carreraId));

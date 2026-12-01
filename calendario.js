@@ -1,5 +1,4 @@
-
-// HU-44 · Calendario de eventos y panel del jefe de carrera (archivo de Gloria)
+// HU-44 · Calendario de eventos y panel del jefe de carrera
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const MESES_CORTOS = MESES.map(m => m.slice(0, 3).toUpperCase());
 const EDIFICIOS_LISTA = "ABCDEFGHIJKLMNO".split("");
@@ -199,6 +198,18 @@ function abrirCalendario(carreraId) {
   return cargarEventos().then(pintarCalendario);
 }
 
+// Texto que explica de dónde salen los eventos cuando no vienen del servidor
+function avisoEventos(estado) {
+  const boton = ' <button type="button" id="calReintentar" class="cal-reintentar">Reintentar</button>';
+  if (estado.origen === "guardado") {
+    const cuando = new Date(estado.guardado).toLocaleString("es-MX", { dateStyle: "long", timeStyle: "short" });
+    return escHTML("No pudimos conectar con el servidor. Se muestran los eventos guardados el " + cuando + "; pueden haber cambiado.") + boton;
+  }
+  if (estado.origen === "sin-datos") return escHTML("No pudimos conectar con el servidor y todavía no hay eventos guardados en este dispositivo.") + boton;
+  if (estado.origen === "ejemplo") return escHTML("Modo de prueba: Firebase no está configurado y se muestran eventos de ejemplo.");
+  return "";
+}
+
 function eventosVisibles() {
   return filtrarFuturos(eventosEstado.lista, cal.carrera, hoyISO()).filter(e => !cal.tipo || e.tipo === cal.tipo);
 }
@@ -207,7 +218,9 @@ function pintarCalendario() {
   if (!document.getElementById("calVista")) return;
   const lista = eventosVisibles();
   const porFecha = agruparPorFecha(lista);
-  document.getElementById("calAviso").textContent = eventosEstado.origen === "respaldo" ? "No pudimos conectar con el servidor: se muestran eventos de ejemplo." : "";
+  document.getElementById("calAviso").innerHTML = avisoEventos(eventosEstado);
+  const reintentar = document.getElementById("calReintentar");
+  if (reintentar) reintentar.addEventListener("click", () => cargarEventos().then(pintarCalendario));
   const vista = document.getElementById("calVista");
   if (cal.vista === "mes") {
     const semanas = construirMes(cal.anio, cal.mes);

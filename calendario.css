@@ -37,6 +37,7 @@
 .cal-vistas button[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .cal-aviso { color: #92400e; background: #fef3c7; border-radius: 10px; padding: 0 12px; margin: 0; }
 .cal-aviso:not(:empty) { padding: 8px 12px; margin: 8px 0; }
+.cal-reintentar { font: inherit; font-weight: 600; margin-left: 6px; padding: 2px 10px; border: 1px solid #92400e; border-radius: 8px; background: #fff; color: #92400e; cursor: pointer; }
 .cal-mes { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 10px 0 20px; }
 .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; text-transform: capitalize; }
 .cal-nav button { min-width: 44px; min-height: 44px; border: 0; border-radius: 10px; background: #eef2fb; font-size: 20px; cursor: pointer; }
