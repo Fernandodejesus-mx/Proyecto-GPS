@@ -333,7 +333,6 @@ function renderPanel(c, tab) {
 
   if (tab === "info") {
     $("panelDetalle").innerHTML = `
-      <p class="eyebrow">HU-02 · INFORMACIÓN GENERAL</p>
       <h2>Conoce la carrera</h2>
       <p class="info-destacado">${c.info}</p>
       <h3>¿Qué encontrarás aquí?</h3>
@@ -350,7 +349,6 @@ function renderPanel(c, tab) {
 
   if (tab === "plan") {
     $("panelDetalle").innerHTML = `
-      <p class="eyebrow">HU-03 · PLAN DE ESTUDIOS</p>
       <h2>Materias por semestre</h2>
       <p>Consulta una vista organizada de las materias que forman parte de la carrera.</p>
       <div class="semester-grid">
@@ -374,7 +372,6 @@ function renderPanel(c, tab) {
   }
   if (tab === "perfil-anterior") {
     $("panelDetalle").innerHTML = `
-      <p class="eyebrow">HU-04 · PERFIL DE EGRESO</p>
       <h2>¿Qué desarrolla el egresado?</h2>
       <p>La información se presenta de forma organizada para facilitar su consulta.</p>
       <ul class="lista-check lista-perfil">${c.perfil.map(x => `<li>${x}</li>`).join("")}</ul>
@@ -383,7 +380,6 @@ function renderPanel(c, tab) {
 
   if (tab === "laboral") {
     $("panelDetalle").innerHTML = `
-      <p class="eyebrow">HU-05 · CAMPO LABORAL</p>
       <h2>¿Dónde puede trabajar?</h2>
       <p>Algunas áreas y ejemplos de actividades relacionadas con la carrera son:</p>
       <div class="area-grid">
@@ -400,7 +396,6 @@ function renderPanel(c, tab) {
   if (tab === "actividades") {
     const acts = obtenerActividades(c.id);
     $("panelDetalle").innerHTML = `
-      <p class="eyebrow">HU-06 · ACTIVIDADES</p>
       <h2>¿Qué podrías hacer en esta carrera?</h2>
       <p>Estas actividades representan, de forma sencilla, situaciones del área profesional de ${c.nombre}.</p>
       ${acts.length ? `
